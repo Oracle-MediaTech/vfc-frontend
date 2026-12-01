@@ -62,7 +62,6 @@ export default function WorkersPage() {
    const fetchWorkers = useCallback(async () => {
       setLoading(true);
       try {
-         console.log("fetch func", filters);
          const result: PaginatedData<IUser> =
             await userService.getFilteredUsers(filters);
          setWorkers(
