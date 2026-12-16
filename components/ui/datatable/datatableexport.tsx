@@ -12,6 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import { exportService } from "@/services/exportService";
+
 export type ExportFormat = "xlsx" | "pdf" | "docx";
 
 export interface ExportField {
@@ -20,9 +22,11 @@ export interface ExportField {
 }
 
 interface DataTableExportProps {
+  tableName: string;
   fields: ExportField[];
   formats?: ExportFormat[];
-  onExport: (format: ExportFormat, fields: ExportField[]) => Promise<void>;
+  defaultFormat?: ExportFormat;
+  filters?: Record<string, unknown>;
 }
 
 const FORMAT_LABELS: Record<ExportFormat, string> = {
@@ -32,22 +36,33 @@ const FORMAT_LABELS: Record<ExportFormat, string> = {
 };
 
 export function DataTableExport({
+  tableName,
   fields,
-  formats = ["xlsx"],
-  onExport,
-}: DataTableExportProps) {
+  formats = ["xlsx", "pdf", "docx"],
+  defaultFormat = "xlsx",
+  filters,
+}: Readonly<DataTableExportProps>) {
   const [isExporting, setIsExporting] = useState(false);
 
   const handleExport = async (format: ExportFormat) => {
     if (!fields.length) {
+      console.warn("No exportable columns configured");
       toast.error("No exportable columns configured");
       return;
     }
+    console.log("Exporting: ", { tableName, fields, format, filters });
 
     setIsExporting(true);
 
     try {
-      await onExport(format, fields);
+      await exportService.exportTable({
+        tableName,
+        fields,
+        format,
+        filters,
+      });
+
+      toast.success(`${format.toUpperCase()} exported successfully!`);
     } catch {
       toast.error(`Failed to export ${format.toUpperCase()}`);
     } finally {
@@ -60,9 +75,9 @@ export function DataTableExport({
       <DropdownMenuTrigger asChild>
         <Button variant="outline" disabled={isExporting}>
           {isExporting ? (
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
-            <Download className="h-4 w-4 mr-2" />
+            <Download className="mr-2 h-4 w-4" />
           )}
           Export
         </Button>
@@ -73,9 +88,19 @@ export function DataTableExport({
           <DropdownMenuItem
             key={format}
             disabled={isExporting}
-            onSelect={() => handleExport(format)}
+            onSelect={() => {
+              console.log("Clicked:", format);
+              handleExport(format);
+            }}
+            // onClick={async () => {
+            //   console.log("Clicked:", format);
+            //   await handleExport(format);
+            // }}
           >
             {FORMAT_LABELS[format]}
+            {format === defaultFormat && (
+              <span className="ml-2 text-xs text-muted-foreground">Dfault</span>
+            )}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

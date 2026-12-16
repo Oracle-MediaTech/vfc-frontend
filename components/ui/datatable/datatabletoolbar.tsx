@@ -3,9 +3,9 @@
 import { Input } from "@/components/ui/input";
 import { Table } from "@tanstack/react-table";
 
-import { DataTableExport, ExportField, ExportFormat } from "./datatableexport";
+import { DataTableExport, ExportField, ExportFormat } from "./dataTableExport";
 
-import { DataTableViewOptions } from "./datatableviewoptions";
+import { DataTableViewOptions } from "./dataTableViewOptions";
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -17,8 +17,10 @@ interface DataTableToolbarProps<TData> {
   exportFormats?: ExportFormat[];
 
   exportFields: ExportField[];
+  defaultExportFormat?: ExportFormat;
 
-  onExport?: (format: ExportFormat, fields: ExportField[]) => Promise<void>;
+  // onExport?: (format: ExportFormat, fields: ExportField[]) => Promise<void>;
+  tableName?: string;
 
   toolbar?: React.ReactNode;
 }
@@ -26,13 +28,14 @@ interface DataTableToolbarProps<TData> {
 export function DataTableToolbar<TData>({
   table,
   searchPlaceholder = "Search...",
-  enableExport = false,
-  enableColumnVisibility = false,
+  enableExport = true,
+  enableColumnVisibility = true,
   exportFormats = ["xlsx"],
   exportFields,
-  onExport,
+  defaultExportFormat,
+  tableName,
   toolbar,
-}: DataTableToolbarProps<TData>) {
+}: Readonly<DataTableToolbarProps<TData>>) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <Input
@@ -47,11 +50,12 @@ export function DataTableToolbar<TData>({
 
         {enableColumnVisibility && <DataTableViewOptions table={table} />}
 
-        {enableExport && onExport && (
+        {enableExport && tableName && (
           <DataTableExport
             fields={exportFields}
             formats={exportFormats}
-            onExport={onExport}
+            defaultFormat={defaultExportFormat}
+            tableName={tableName}
           />
         )}
       </div>

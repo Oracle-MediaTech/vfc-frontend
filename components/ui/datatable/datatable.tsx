@@ -23,11 +23,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { DataTablePagination } from "./datatablepagination";
+import { DataTablePagination } from "./dataTablePagination";
 
-import { DataTableToolbar } from "./datatabletoolbar";
+import { DataTableToolbar } from "./dataTableToolbar";
 
-import { ExportField, ExportFormat } from "./datatableexport";
+import { ExportField, ExportFormat } from "./dataTableExport";
 
 export interface DataTableProps<TData, TValue = unknown> {
   columns: ColumnDef<TData, TValue>[];
@@ -37,10 +37,12 @@ export interface DataTableProps<TData, TValue = unknown> {
 
   enableExport?: boolean;
   exportFormats?: ExportFormat[];
+  defaultExportFormat?: ExportFormat;
 
   enableColumnVisibility?: boolean;
 
-  onExport?: (format: ExportFormat, fields: ExportField[]) => Promise<void>;
+  // onExport?: (format: ExportFormat, fields: ExportField[]) => Promise<void>;
+  tableName?: string;
 
   toolbar?: React.ReactNode;
 
@@ -72,12 +74,13 @@ export function DataTable<TData, TValue>({
 
   searchPlaceholder = "Search...",
 
-  enableExport = false,
-  exportFormats = ["xlsx"],
+  enableExport = true,
+  exportFormats = ["xlsx", "docx", "pdf"],
+  defaultExportFormat = "xlsx",
 
-  enableColumnVisibility = false,
+  enableColumnVisibility = true,
 
-  onExport,
+  tableName,
   toolbar,
 
   mobileView,
@@ -97,7 +100,7 @@ export function DataTable<TData, TValue>({
   pageSize = 20,
 
   emptyMessage = "No results found.",
-}: DataTableProps<TData, TValue>) {
+}: Readonly<DataTableProps<TData, TValue>>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
 
   const [internalPagination, setInternalPagination] =
@@ -164,10 +167,9 @@ export function DataTable<TData, TValue>({
   const exportFields: ExportField[] = React.useMemo(
     () =>
       table
-        .getAllLeafColumns()
+        .getVisibleLeafColumns()
         .filter(
           (column) =>
-            column.columnDef.meta?.exportable !== false &&
             !!column.columnDef.meta?.exportKey &&
             !!column.columnDef.meta?.exportLabel,
         )
@@ -186,10 +188,11 @@ export function DataTable<TData, TValue>({
         table={table}
         searchPlaceholder={searchPlaceholder}
         enableExport={enableExport}
+        defaultExportFormat={defaultExportFormat}
         enableColumnVisibility={enableColumnVisibility}
         exportFormats={exportFormats}
         exportFields={exportFields}
-        onExport={onExport}
+        tableName={tableName}
         toolbar={toolbar}
       />
 
