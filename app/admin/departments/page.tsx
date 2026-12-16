@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Upload, Users, Crown, Pencil, Trash2 } from "lucide-react";
+import { Plus, Upload, Users, Crown } from "lucide-react";
 import { departmentService } from "@/services/departmentService";
 import { IDepartment } from "@/types/department";
 import { PaginatedData } from "@/types/api";
@@ -15,12 +15,6 @@ export default function DepartmentsPage() {
    const [departments, setDepartments] = useState<IDepartment[]>([]);
    const [loading, setLoading] = useState(true);
    const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
-   const [manageDepartment, setManageDepartment] = useState<IDepartment | null>(
-      null,
-   );
-   const [editDepartment, setEditDepartment] = useState<IDepartment | null>(
-      null,
-   );
 
    // Dialog states
    const [showCreateDialog, setShowCreateDialog] = useState(false);
@@ -53,23 +47,14 @@ export default function DepartmentsPage() {
       fetchDepartments();
    };
 
-   const handleUpdate = async (data: {
-      name: string;
-      description?: string;
-   }) => {
-      if (!editDepartment) return;
-      await departmentService.updateDepartment(editDepartment.id, data);
-      setEditDepartment(null);
-      fetchDepartments();
-   };
-
-   // const refreshDepartmentInList = (updated: IDepartment) => {
-   //    setDepartments((prev) =>
-   //       prev.map((d) => (d.id === updated.id ? updated : d)),
-   //    );
-   //    if (manageDepartment?.id === updated.id) {
-   //       setManageDepartment(updated);
-   //    }
+   // const handleUpdate = async (data: {
+   //    name: string;
+   //    description?: string;
+   // }) => {
+   //    if (!editDepartment) return;
+   //    await departmentService.updateDepartment(editDepartment.id, data);
+   //    setEditDepartment(null);
+   //    fetchDepartments();
    // };
 
    const handleBulkImport = async (file: File) => {
@@ -126,24 +111,6 @@ export default function DepartmentsPage() {
                               <CardTitle className="text-lg font-bold text-gray-900 truncate">
                                  {dept.name}
                               </CardTitle>
-                              {/* <div className="flex gap-1 shrink-0">
-                                 <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-9 w-9 rounded-lg hover:bg-gray-100 text-gray-600"
-                                    onClick={() => setEditDepartment(dept)}
-                                 >
-                                    <Pencil className="h-4 w-4" />
-                                 </Button>
-                                 <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-9 w-9 rounded-lg hover:bg-red-50 text-red-500 hover:text-red-600"
-                                    onClick={() => handleDelete(dept)}
-                                 >
-                                    <Trash2 className="h-4 w-4" />
-                                 </Button>
-                              </div> */}
                            </div>
                            {dept.description && (
                               <p className="text-sm text-gray-500 line-clamp-2 mt-1.5">
@@ -199,15 +166,6 @@ export default function DepartmentsPage() {
                                  </span>
                               </div>
                            </div>
-
-                           {/* <Button
-                              variant="outline"
-                              size="sm"
-                              className="w-full py-2.5 rounded-xl hover:bg-gray-50 font-medium active:scale-[0.98] transition-all"
-                              onClick={() => setManageDepartment(dept)}
-                           >
-                              Manage Members
-                           </Button> */}
                         </CardContent>
                      </Card>
                   </Link>
@@ -249,12 +207,12 @@ export default function DepartmentsPage() {
             onSave={handleCreate}
          />
 
-         <DepartmentDialog
+         {/* <DepartmentDialog
             open={!!editDepartment}
             onOpenChange={(open) => !open && setEditDepartment(null)}
             department={editDepartment}
             onSave={handleUpdate}
-         />
+         /> */}
 
          <BulkImportDialog
             open={showImport}
