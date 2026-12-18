@@ -167,7 +167,7 @@ export function DataTable<TData, TValue>({
   const exportFields: ExportField[] = React.useMemo(
     () =>
       table
-        .getVisibleLeafColumns()
+        .getAllLeafColumns()
         .filter(
           (column) =>
             !!column.columnDef.meta?.exportKey &&
@@ -179,6 +179,9 @@ export function DataTable<TData, TValue>({
         })),
     [table, columns],
   );
+
+  console.log("Export Fields:", exportFields);
+  console.table(exportFields);
 
   const rows = table.getRowModel().rows;
 

@@ -129,9 +129,9 @@ export function EditMemberDialog({
   open,
   onOpenChange,
   onSave,
-  userData: user,
+  userData,
 }: EditMemberDialogProps) {
-  //  const [user, setUser] = useState<IUser | null>(null);
+  const [user, setUser] = useState<IUser | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [departments, setDepartments] = useState<IDepartment[]>([]);
   const [saving, setSaving] = useState(false);
@@ -139,18 +139,18 @@ export function EditMemberDialog({
   useEffect(() => {
     if (!open) return;
 
-    // console.log("Fetching user and departments for EditMemberDialog", user);
+    console.log("Fetching user and departments for EditMemberDialog", user);
 
-    // userService
-    //    .getUserById(userData?.id || "")
-    //    .then((res) => setUser(res ?? null))
-    //    .catch(() => setUser(null));
+    userService
+      .getUserById(userData?.id || "")
+      .then((res) => setUser(res ?? null))
+      .catch(() => setUser(null));
 
     departmentService
       .getAllDepartments({ page: 1, limit: 100 })
       .then((res) => setDepartments(res.data ?? []))
       .catch(() => setDepartments([]));
-  }, [open, user?.id]);
+  }, [open, user, userData?.id]);
 
   useEffect(() => {
     setForm(seedForm(user, departments));

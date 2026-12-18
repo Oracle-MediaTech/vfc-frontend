@@ -72,8 +72,8 @@ export default function MembersTable({
       accessorFn: (row) => `${row.firstName} ${row.lastName}`,
       meta: {
         exportable: true,
-        exportKey: "name",
-        exportLabel: "Name",
+        exportKey: "firstName-lastName",
+        exportLabel: "FullName",
       },
       cell: ({ row }) => (
         <div>
