@@ -1,3 +1,8 @@
+:root {
+  --font-jakarta: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
 .font-display {
   font-family: var(--font-jakarta), "Inter", system-ui, sans-serif;
 }

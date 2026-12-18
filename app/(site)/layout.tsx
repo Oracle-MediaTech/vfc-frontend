@@ -1,18 +1,14 @@
+// @ts-ignore Next.js handles global CSS imports without TypeScript declarations.
+
 import "./site.css";
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-jakarta",
-});
+import "@fontsource/plus-jakarta-sans/600.css";
+import "@fontsource/plus-jakarta-sans/700.css";
+import "@fontsource/plus-jakarta-sans/800.css";
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-mono",
-});
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/600.css";
 
 export const metadata: Metadata = {
   title: "VISION — Run your church the smart way",
@@ -26,8 +22,6 @@ export default function SiteLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`${jakarta.variable} ${jetbrainsMono.variable} min-h-screen flex flex-col`}>
-      {children}
-    </div>
+    <div className={`font-jakarta min-h-screen flex flex-col`}>{children}</div>
   );
 }
