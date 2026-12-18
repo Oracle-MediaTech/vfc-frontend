@@ -23,11 +23,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { DataTablePagination } from "./dataTablePagination";
+import { DataTablePagination } from "./datatablepagination";
 
-import { DataTableToolbar } from "./dataTableToolbar";
+import { DataTableToolbar } from "./datatabletoolbar";
 
-import { ExportField, ExportFormat } from "./dataTableExport";
+import { ExportField, ExportFormat } from "./datatableexport";
 
 export interface DataTableProps<TData, TValue = unknown> {
   columns: ColumnDef<TData, TValue>[];

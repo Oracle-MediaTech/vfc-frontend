@@ -2,12 +2,12 @@ export { DataTable } from "./datatable";
 
 export {
   DataTableExport,
-} from "./dataTableExport";
+} from "./datatableexport";
 
 export type {
   ExportField,
   ExportFormat,
-} from "./dataTableExport";
+} from "./datatableexport";
 
 export type {
   DataTableProps,

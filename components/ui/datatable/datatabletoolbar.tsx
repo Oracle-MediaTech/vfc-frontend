@@ -3,9 +3,9 @@
 import { Input } from "@/components/ui/input";
 import { Table } from "@tanstack/react-table";
 
-import { DataTableExport, ExportField, ExportFormat } from "./dataTableExport";
+import { DataTableExport, ExportField, ExportFormat } from "./datatableexport";
 
-import { DataTableViewOptions } from "./dataTableViewOptions";
+import { DataTableViewOptions } from "./datatableviewoptions";
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
