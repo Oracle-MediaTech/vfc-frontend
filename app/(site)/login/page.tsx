@@ -122,6 +122,7 @@ export default function VisionLoginPage() {
       await authService.login(values);
       resetCurrentUserCache();
       const me = await userService.getMe().catch(() => null);
+
       router.push(me?.role === "ADMIN" ? "/admin" : "/dashboard");
     } catch {
       // Error toast which is suposed to be  handled by handleApiCall

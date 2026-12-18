@@ -14,16 +14,17 @@ import AttendanceTrendBlock from "@/components/AttendanceTrendBlock";
 
 import { IAttendanceSession } from "@/types/attendance";
 
-
-
 interface CardData {
   loading: boolean;
   value: string;
   hint?: string;
 }
 
-const empty = (hint?: string): CardData => ({ loading: false, value: "—", hint });
-
+const empty = (hint?: string): CardData => ({
+  loading: false,
+  value: "—",
+  hint,
+});
 
 export default function AdminDashboardRoute() {
   // Role gate — excos see the read-only dashboard, admins fall through.
@@ -40,9 +41,15 @@ export default function AdminDashboardRoute() {
 }
 
 function AdminDashboard() {
-  const [members, setMembers] = useState<CardData>({ loading: true, value: "…" });
-  const [attendees, setAttendees] = useState<CardData>({ loading: true, value: "…" });
-    const { id: sessionId } = useParams<{ id: string }>();
+  const [members, setMembers] = useState<CardData>({
+    loading: true,
+    value: "…",
+  });
+  const [attendees, setAttendees] = useState<CardData>({
+    loading: true,
+    value: "…",
+  });
+  const { id: sessionId } = useParams<{ id: string }>();
   const [sessionsThisMonth, setSessionsThisMonth] = useState<CardData>({
     loading: true,
     value: "…",
@@ -95,43 +102,44 @@ function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-  const loadLatestSession = async () => {
-    try {
-      const res = await attendanceService.getAllSessions({
-        page: 1,
-        limit: 1,
-      });
+    const loadLatestSession = async () => {
+      try {
+        const res = await attendanceService.getAllSessions({
+          page: 1,
+          limit: 1,
+        });
 
-
-      if (res.data.length > 0) {
-        setSession(res.data[0]);
+        if (res.data.length > 0) {
+          setSession(res.data[0]);
+        }
+      } catch (err) {
+        console.error("Failed to load latest session:", err);
       }
-    } catch (err) {
-      console.error("Failed to load latest session:", err);
+    };
+
+    loadLatestSession();
+  }, []);
+
+  const handleExportPdf = useCallback(async () => {
+    const effectiveId = sessionId || session?.id || (session as any)?._id;
+    if (!session || !effectiveId) {
+      toast.error("Session ID is missing");
+      return;
     }
-  };
 
-  loadLatestSession();
-}, []);
- 
-const handleExportPdf = useCallback(async () => {
-  const effectiveId = sessionId || session?.id || (session as any)?._id;
-  if (!session || !effectiveId) {
-    toast.error("Session ID is missing");
-    return;
-  }
-
-  setExporting(true);
-  try {
-    const name = session.serviceName || "Attendance_Report";
-    await attendanceService.exportSessionPdf(effectiveId, name, {});
-    toast.success("PDF exported successfully!");
-  } catch (err: any) {
-    toast.error(err?.response?.data?.message || "Failed to export attendance PDF");
-  } finally {
-    setExporting(false);
-  }
-}, [sessionId, session]);
+    setExporting(true);
+    try {
+      const name = session.serviceName || "Attendance_Report";
+      await attendanceService.exportSessionPdf(effectiveId, name, {});
+      toast.success("PDF exported successfully!");
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || "Failed to export attendance PDF",
+      );
+    } finally {
+      setExporting(false);
+    }
+  }, [sessionId, session]);
 
   const renderCard = (
     title: string,
@@ -154,9 +162,7 @@ const handleExportPdf = useCallback(async () => {
                 data.value
               )}
             </div>
-            {data.hint && (
-              <p className="text-xs text-gray-500">{data.hint}</p>
-            )}
+            {data.hint && <p className="text-xs text-gray-500">{data.hint}</p>}
           </div>
         </div>
       </CardContent>
@@ -172,7 +178,7 @@ const handleExportPdf = useCallback(async () => {
           <p className="text-sm text-gray-500">Welcome back, Admin</p>
         </div>
 
-    {/* pdf button link */}
+        {/* pdf button link */}
         <button
           onClick={handleExportPdf}
           disabled={exporting}
@@ -186,7 +192,7 @@ const handleExportPdf = useCallback(async () => {
           <span>Export Attendacce PDF</span>
         </button>
       </div>
-      
+
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {renderCard(
           "Total Members",
