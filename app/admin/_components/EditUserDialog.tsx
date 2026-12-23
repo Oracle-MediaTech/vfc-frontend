@@ -32,7 +32,6 @@ import {
 import { IDepartment } from "@/types/department";
 import { departmentService } from "@/services/departmentService";
 import { DeptPicker } from "./DeptPicker";
-import { userService } from "@/services/userService";
 
 interface EditMemberDialogProps {
    open: boolean;
@@ -125,13 +124,12 @@ const seedForm = (
 
 // ----- Main dialog -----
 
-export function EditMemberDialog({
+export function EditUserDialog({
    open,
    onOpenChange,
    onSave,
    userData,
 }: EditMemberDialogProps) {
-   const [user, setUser] = useState<IUser | null>(null);
    const [form, setForm] = useState<FormState>(emptyForm);
    const [departments, setDepartments] = useState<IDepartment[]>([]);
    const [saving, setSaving] = useState(false);
@@ -139,28 +137,21 @@ export function EditMemberDialog({
    useEffect(() => {
       if (!open) return;
 
-      console.log("Fetching user and departments for EditMemberDialog", user);
-
-      userService
-         .getUserById(userData?.id || "")
-         .then((res) => setUser(res ?? null))
-         .catch(() => setUser(null));
-
       departmentService
          .getAllDepartments({ page: 1, limit: 100 })
          .then((res) => setDepartments(res.data ?? []))
          .catch(() => setDepartments([]));
-   }, [open, user, userData?.id]);
+   }, [open, userData?.id]);
 
    useEffect(() => {
-      setForm(seedForm(user, departments));
-   }, [user, open, departments]);
+      setForm(seedForm(userData, departments));
+   }, [userData, open, departments]);
 
    const setField = <K extends keyof FormState>(key: K, value: FormState[K]) =>
       setForm((f) => ({ ...f, [key]: value }));
 
    const handleSave = async () => {
-      if (!user?.id) return;
+      if (!userData?.id) return;
       setSaving(true);
       try {
          const payload: UpdateUserPayload = {
@@ -189,7 +180,7 @@ export function EditMemberDialog({
             headDepartmentIds: form.headDepartmentIds,
             assistantDepartmentIds: form.assistantDepartmentIds,
          };
-         await onSave(user.id, payload);
+         await onSave(userData.id, payload);
          onOpenChange(false);
       } finally {
          setSaving(false);
@@ -202,9 +193,9 @@ export function EditMemberDialog({
             <DialogHeader>
                <DialogTitle>
                   Edit Member
-                  {user && (
+                  {userData && (
                      <span className="block text-sm font-normal text-gray-500 mt-1">
-                        {user.firstName} {user.lastName}
+                        {userData.firstName} {userData.lastName}
                      </span>
                   )}
                </DialogTitle>

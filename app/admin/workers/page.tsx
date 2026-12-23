@@ -24,11 +24,11 @@ import {
 import { PaginatedData } from "@/types/api";
 import type { RegisterPayload } from "@/types/auth";
 import WorkersTable from "./_components/WorkersTable";
-import { ChurchJourneyDialog } from "./_components/ChurchJourneyDialog";
-import { SetPasswordDialog } from "./_components/SetPasswordDialog";
+import { ChurchJourneyDialog } from "../_components/ChurchJourneyDialog";
+import { SetPasswordDialog } from "../_components/SetPasswordDialog";
 import { BulkImportDialog } from "./_components/BulkImportDialog";
 import { RegisterMemberDialog } from "./_components/RegisterMemberDialog";
-import { EditMemberDialog } from "./_components/EditWorkerDialog";
+import { EditUserDialog } from "../_components/EditUserDialog";
 import { AssignPrimaryDepartment } from "./_components/AssignPrimaryDepartment";
 
 const WORKERS_ONLY: UserFilterParams = {
@@ -62,7 +62,6 @@ export default function WorkersPage() {
    const fetchWorkers = useCallback(async () => {
       setLoading(true);
       try {
-         console.log("fetch func", filters);
          const result: PaginatedData<IUser> =
             await userService.getFilteredUsers(filters);
          setWorkers(
@@ -287,7 +286,7 @@ export default function WorkersPage() {
 
          {/* Dialogs */}
 
-         <EditMemberDialog
+         <EditUserDialog
             open={!!editUser}
             onOpenChange={(open) => !open && setEditUser(null)}
             onSave={handleEditMemberSave}

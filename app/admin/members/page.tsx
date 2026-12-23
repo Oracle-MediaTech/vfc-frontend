@@ -23,11 +23,11 @@ import {
 import { PaginatedData } from "@/types/api";
 import type { RegisterPayload } from "@/types/auth";
 import MembersTable from "./_components/MembersTable";
-import { ChurchJourneyDialog } from "./_components/ChurchJourneyDialog";
-import { SetPasswordDialog } from "./_components/SetPasswordDialog";
+import { ChurchJourneyDialog } from "../_components/ChurchJourneyDialog";
+import { SetPasswordDialog } from "../_components/SetPasswordDialog";
 import { BulkImportDialog } from "./_components/BulkImportDialog";
 import { RegisterMemberDialog } from "./_components/RegisterMemberDialog";
-import { EditMemberDialog } from "./_components/EditMemberDialog";
+import { EditUserDialog } from "../_components/EditUserDialog";
 
 const MEMBERS_ONLY: UserFilterParams = {
    page: 1,
@@ -287,7 +287,7 @@ export default function MembersPage() {
 
          {/* Dialogs */}
 
-         <EditMemberDialog
+         <EditUserDialog
             open={!!editUser}
             onOpenChange={(open) => !open && setEditUser(null)}
             onSave={handleEditMemberSave}

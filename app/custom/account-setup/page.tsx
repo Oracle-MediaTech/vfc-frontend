@@ -43,7 +43,6 @@ export default function AccountSetupPage() {
 
    async function onSubmit(values: AccountSetupForm) {
       setIsSubmitting(true);
-      console.log(values);
 
       try {
          await accountSetupService.setPassword(values);
