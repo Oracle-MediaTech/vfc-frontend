@@ -1,0 +1,21 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="vl" x1="6" y1="8" x2="22" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#4338CA" />
+    </linearGradient>
+    <linearGradient id="vr" x1="34" y1="8" x2="18" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="vs" x1="20" y1="5" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="11" fill="#0B1120" />
+  <path d="M8.5 11.5C8.5 10.4 9.4 9.5 10.5 9.5H13.6C14.4 9.5 15.1 10 15.4 10.7L20.3 23.6L17.4 31C16.8 32.3 14.9 32.2 14.4 30.8L8.6 12.6C8.5 12.2 8.5 11.9 8.5 11.5Z" fill="url(#vl)" />
+  <path d="M31.5 11.5C31.5 10.4 30.6 9.5 29.5 9.5H26.4C25.6 9.5 24.9 10 24.6 10.7L18.2 27.6C17.6 29.1 18.7 32.1 20 32.1C21.1 32.1 22 31.4 22.4 30.4L31.4 12.6C31.5 12.2 31.5 11.9 31.5 11.5Z" fill="url(#vr)" />
+  <path d="M20 5.6L21.5 10.1L26 11.6L21.5 13.1L20 17.6L18.5 13.1L14 11.6L18.5 10.1L20 5.6Z" fill="url(#vs)" />
+  <circle cx="20" cy="11.6" r="1.4" fill="#FFFFFF" />
+</svg>

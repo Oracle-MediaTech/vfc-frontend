@@ -1,3 +1,4 @@
+// @ts-ignore Next.js handles global CSS imports without TypeScript declarations.
 import "./globals.css";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
