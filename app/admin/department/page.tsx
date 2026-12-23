@@ -15,13 +15,39 @@ import {
    SelectValue,
 } from "@/components/ui/select";
 import { AddMembersDialog } from "./components/AddMembersDialog";
+import DeptMembersTable from "./components/DeptMembersTable";
+import { userService } from "@/services/userService";
+import {
+   AccountStatus,
+   IUser,
+   UpdateChurchJourneyPayload,
+   UpdateUserPayload,
+   UserFilterParams,
+} from "@/types/user";
+import { EditUserDialog } from "../_components/EditUserDialog";
+import { ChurchJourneyDialog } from "../_components/ChurchJourneyDialog";
+import { SetPasswordDialog } from "../_components/SetPasswordDialog";
+
+const FILTERS: UserFilterParams = {
+   page: 1,
+   limit: 1,
+   search: "",
+   accountStatus: "ACTIVE",
+   gender: "ALL",
+};
 
 export default function DepartmentPage() {
    const [loading, setLoading] = useState(true);
    const searchParams = useSearchParams();
    const departmentId = searchParams.get("id");
    const [department, setDepartment] = useState<IDepartment | null>(null);
+   const [filters, setFilters] = useState<UserFilterParams>(FILTERS);
+
    const [searchInput, setSearchInput] = useState("");
+
+   const [editUser, setEditUser] = useState<IUser | null>(null);
+   const [journeyUser, setJourneyUser] = useState<IUser | null>(null);
+   const [passwordUser, setPasswordUser] = useState<IUser | null>(null);
 
    const [manageDepartment, setManageDepartment] = useState<IDepartment | null>(
       null,
@@ -45,10 +71,79 @@ export default function DepartmentPage() {
       fetchDepartment();
    }, [fetchDepartment]);
 
-   const handleDelete = async (dept: IDepartment) => {
+   useEffect(() => {
+      const timeout = setTimeout(() => {
+         setFilters((prev) => {
+            const next = searchInput || undefined;
+            if (prev.search === next) return prev;
+            return { ...prev, search: next, page: 1 };
+         });
+      }, 300);
+      return () => clearTimeout(timeout);
+   }, [searchInput]);
+
+   const handleFilterChange = (key: string, value: string) => {
+      setFilters((prev) => ({
+         ...prev,
+         [key]: value === "ALL" ? undefined : value,
+         page: 1,
+      }));
+   };
+
+   const handleSendInvite = async (user: IUser) => {
+      if (!user.id) return;
+      if (
+         !confirm(
+            `Send a password-setup invite email to ${user.firstName} ${user.lastName} (${user.email})?`,
+         )
+      ) {
+         return;
+      }
+      await userService.sendInvite(user.id);
+   };
+
+   const handleUpdateStatus = async (user: IUser, status: AccountStatus) => {
+      if (!user.id) return;
+      if (!confirm(`Set ${user.firstName} ${user.lastName} to ${status}?`))
+         return;
+      await userService.updateAccountStatus(user.id, status);
+      fetchDepartment();
+   };
+
+   const handleEditMemberSave = async (id: string, data: UpdateUserPayload) => {
+      await userService.updateUser(id, data);
+      fetchDepartment();
+   };
+
+   const handleChurchJourneySave = async (
+      id: string,
+      data: UpdateChurchJourneyPayload,
+   ) => {
+      await userService.updateChurchJourney(id, data);
+      fetchDepartment();
+   };
+
+   const handleSetPassword = async (id: string, password: string) => {
+      await userService.setPassword(id, password);
+   };
+
+   const handleAddMembers = async (deptId: string, userIds: string[]) => {
+      const updated = await departmentService.addMembers(deptId, userIds);
+      fetchDepartment();
+   };
+
+   const handleDeleteMember = async (user: IUser) => {
+      if (!user.id || !confirm(`Delete ${user.firstName} ${user.lastName}?`))
+         return;
+      await userService.deleteUser(user.id);
+      fetchDepartment();
+   };
+
+   const handleDeleteDepartment = async (dept: IDepartment) => {
       if (!confirm(`Delete department "${dept.name}"?`)) return;
       await departmentService.deleteDepartment(dept.id);
       // fetchDepartments();
+      // navigate("/admin/departments");
    };
 
    const handleAssignHead = async (deptId: string, userId: string) => {
@@ -69,10 +164,6 @@ export default function DepartmentPage() {
       const updated = await departmentService.removeAssistantHead(deptId, [
          userId,
       ]);
-   };
-
-   const handleAddMembers = async (deptId: string, userIds: string[]) => {
-      const updated = await departmentService.addMembers(deptId, userIds);
    };
 
    const handleRemoveMembers = async (deptId: string, userIds: string[]) => {
@@ -116,8 +207,8 @@ export default function DepartmentPage() {
                </div>
 
                <Select
-               // value={filters.gender || "ALL"}
-               // onValueChange={(v) => handleFilterChange("gender", v)}
+                  value={filters.gender || "ALL"}
+                  onValueChange={(v) => handleFilterChange("gender", v)}
                >
                   <SelectTrigger className="w-full">
                      <SelectValue placeholder="Gender" />
@@ -130,23 +221,8 @@ export default function DepartmentPage() {
                </Select>
 
                <Select
-               // value={filters.role || "ALL"}
-               // onValueChange={(v) => handleFilterChange("role", v)}
-               >
-                  <SelectTrigger className="w-full">
-                     <SelectValue placeholder="Role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                     <SelectItem value="ALL">All Roles</SelectItem>
-                     <SelectItem value="MEMBER">Member</SelectItem>
-                     <SelectItem value="WORKER">Worker</SelectItem>
-                     <SelectItem value="ADMIN">Admin</SelectItem>
-                  </SelectContent>
-               </Select>
-
-               <Select
-               // value={filters.accountStatus || "ALL"}
-               // onValueChange={(v) => handleFilterChange("accountStatus", v)}
+                  value={filters.accountStatus || "ALL"}
+                  onValueChange={(v) => handleFilterChange("accountStatus", v)}
                >
                   <SelectTrigger className="w-full">
                      <SelectValue placeholder="Status" />
@@ -162,16 +238,49 @@ export default function DepartmentPage() {
             </div>
          </div>
 
-         {/* Members List */}
-         <div>
-            <p>members list</p>
-         </div>
+         {/* Table */}
+         {loading ? (
+            <div className="overflow-x-auto rounded-lg border">
+               Loading members...
+            </div>
+         ) : (
+            <DeptMembersTable
+               data={department?.members}
+               onEdit={(user) => setEditUser(user)}
+               onChurchJourney={(user) => setJourneyUser(user)}
+               onSetPassword={(user) => setPasswordUser(user)}
+               onDeleteMember={handleDeleteMember}
+               onSendInvite={handleSendInvite}
+               onUpdateStatus={handleUpdateStatus}
+            />
+         )}
 
          <AddMembersDialog
             open={!!manageDepartment}
             onOpenChange={(open) => !open && setManageDepartment(null)}
             department={manageDepartment}
             onAddMembers={handleAddMembers}
+         />
+
+         <EditUserDialog
+            open={!!editUser}
+            onOpenChange={(open) => !open && setEditUser(null)}
+            onSave={handleEditMemberSave}
+            userData={editUser}
+         />
+
+         <ChurchJourneyDialog
+            open={!!journeyUser}
+            onOpenChange={(open) => !open && setJourneyUser(null)}
+            user={journeyUser}
+            onSave={handleChurchJourneySave}
+         />
+
+         <SetPasswordDialog
+            open={!!passwordUser}
+            onOpenChange={(open) => !open && setPasswordUser(null)}
+            user={passwordUser}
+            onSave={handleSetPassword}
          />
       </>
    );
